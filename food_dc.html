@@ -30,6 +30,7 @@
       padding: 8px 12px;
       border-radius: 4px;
       box-shadow: 0 1px 4px rgba(0,0,0,0.3);
+      display: none;
     }
     
     .current-location-dot {
@@ -259,7 +260,8 @@
       mapId: MAP_ID,
       streetViewControl: false,
       mapTypeControl: false,
-      fullscreenControl: false
+      fullscreenControl: false,
+      cameraControl: false
     });
 
     try {
@@ -523,11 +525,6 @@ Filter locations
       Spanish
     </label>
     <label class="cuisine">
-      <input type="checkbox" id="cuisineMoroccan"
-        onclick="filterLocations()" checked>
-      Moroccan
-    </label>
-    <label class="cuisine">
       <input type="checkbox" id="cuisineLatAm"
         onclick="filterLocations()" checked>
       Latin American
@@ -615,6 +612,11 @@ Filter locations
       <input type="checkbox" id="cuisineIsraeli"
         onclick="filterLocations()" checked>
       Israeli
+    </label>
+    <label class="cuisine">
+      <input type="checkbox" id="cuisineMoroccan"
+        onclick="filterLocations()" checked>
+      Moroccan
     </label>
   </p>
   
@@ -714,7 +716,6 @@ Filter locations
   cuisineCheck.set("Balkan", document.getElementById("cuisineBalkan"));
   cuisineCheck.set("Ukrainian", document.getElementById("cuisineUkrainian"));
   cuisineCheck.set("Spanish", document.getElementById("cuisineSpanish"));
-  cuisineCheck.set("Moroccan", document.getElementById("cuisineMoroccan"));
   cuisineCheck.set("Latin American", document.getElementById("cuisineLatAm"));
   cuisineCheck.set("Japanese", document.getElementById("cuisineJapanese"));
   cuisineCheck.set("Korean", document.getElementById("cuisineKorean"));
@@ -731,6 +732,7 @@ Filter locations
   cuisineCheck.set("Turkish", document.getElementById("cuisineTurkish"));
   cuisineCheck.set("Greek", document.getElementById("cuisineGreek"));
   cuisineCheck.set("Israeli", document.getElementById("cuisineIsraeli"));
+  cuisineCheck.set("Moroccan", document.getElementById("cuisineMoroccan"));
   cuisineCheck.set("Ethiopian", document.getElementById("cuisineEthiopian"));
   cuisineCheck.set("Ghanaian", document.getElementById("cuisineGhanaian"));
   cuisineCheck.set("Bubble Tea", document.getElementById("cuisineBubbleTea"));
