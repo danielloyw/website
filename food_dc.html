@@ -55,26 +55,37 @@
       white-space: nowrap;
     }
 
-    #filterButton {
+    #filterPanel {
       position: fixed;
-      bottom: 50px;
-      right: 10px;
+      bottom: 0;
+      left: 50%;
+      transform: translateX(-50%);
+      height: 100px;
+      width: 320px;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      align-items: center;
+      gap: 15px;
     }
-    
-    .price {
-      position: fixed;
-      bottom: 60px;
-      left: 20px;
+
+    #price {
+      width: 90%;
       display: flex;
       align-items: center;
       gap: 10px;
-      width: 400px;
-    }
-
-    .price input[type="range"] {
-        flex: 1;
     }
     
+    #priceSlider {
+      flex:1;
+    }
+    
+    #priceBox {
+      font-size: 16px;
+      width: 27px;
+      text-align: right;
+    }
+       
     /* Chrome, Edge, Safari */
     input[type="number"]::-webkit-inner-spin-button,
     input[type="number"]::-webkit-outer-spin-button {
@@ -86,29 +97,12 @@
     input[type="number"] {
       -moz-appearance: textfield;
     }
-
-    .price input[type="number"] {
-      width: 27px;
-      font-size: 16px;
-    }
-    
-    #maureen {
-      position: fixed;
-      bottom: 21px;
-      left: 25px;
-    }
     
     button {
       font-size: 16px;
-      padding: 5px 20px;
+      padding: 5px 10px;
     }
-    
-    #cuisineButton {
-      position: fixed;
-      bottom: 15px;
-      left: 200px;
-    }
-    
+
     #cuisineDialog {
       width: 90%;
       padding: 10px 20px;
@@ -129,12 +123,22 @@
       margin: 10px 0px;
     }
     
-    #cuisineDialog button {
-      display: block;
-      margin-top: 15px;
-      margin: 15px auto 0;
+    .buttonPanel{
+      position: relative;
+      left: 50%;
+      transform: translateX(-50%);
+      width: 300px;
+      margin-top: 30px;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      align-items: center;
+      gap: 15px;
     }
     
+    .test{
+      border: 1px solid black;
+    }
   </style>
 </head>
 
@@ -444,21 +448,26 @@
 Filter locations
 ================================================================================
 -->
+<div class="box">
 
-<label id="maureen">
-  <input type="checkbox" id="maureenOK" onclick="filterLocations()" checked>
-  Maureen OK?
-</label>
-
-<div class="price">
-  <label>Price</label>
-  <input type="range" id="priceSlider" value="25" min="10" max="50" step="5">
-  <input type="number" id="priceBox" value="25">
 </div>
+<div id="filterPanel">
+  <div id="price">
+    <label>Price</label>
+    <input type="range" id="priceSlider" value="25" min="10" max="50" step="5">
+    <input type="number" id="priceBox" value="25">
+  </div>
 
-<button type="button" id="cuisineButton" onclick="cuisineDialog.showModal()" >
-  Select cuisines
-</button>
+  <div style="display:flex; gap:10px; align-items: center;">
+    <button type="button" id="cuisineButton" onclick="cuisineDialog.showModal()" >
+      Select cuisines
+    </button>
+    <label id="maureen">
+      <input type="checkbox" id="maureenOK" onclick="filterLocations()" checked>
+      Maureen OK?
+    </label>
+  </div>
+</div>
 
 <dialog id="cuisineDialog">
   
@@ -662,11 +671,20 @@ Filter locations
       Fried Chicken
     </label>
   </p>
-  
-  <button type="button" id="closeDialog" onclick="cuisineDialog.close()">
-    Close
-  </button>
-
+  <div class="buttonPanel">
+    <div style="display:flex; gap:15px;">
+      <button type="button" id="selectAllButton" onclick="selectAllCuisines()">
+        Select All
+      </button>
+      <button type="button" id="selectNoneButton" onclick="selectNoCuisines()">
+        Select None
+      </button>
+    </div>
+    
+    <button type="button" id="closeDialog" onclick="cuisineDialog.close()">
+      Close
+    </button>
+  </div>
 </dialog>
 
 <script>
@@ -722,10 +740,28 @@ Filter locations
   cuisineCheck.set("Fried Chicken", document.getElementById("cuisineFriedChicken"));
   
   // ===========================================================================
+  // Select all/no cuisines
+  // ===========================================================================
+  
+  async function selectAllCuisines() {
+    for (const cuisine of cuisineCheck.values()) {
+      cuisine.checked = true;
+    }
+    filterLocations();
+  }
+  
+  async function selectNoCuisines() {
+    for (const cuisine of cuisineCheck.values()) {
+      cuisine.checked = false;
+    }
+    filterLocations();
+  }
+  
+  // ===========================================================================
   // Filter locations
   // ===========================================================================
   
-  async function filterLocations(){
+  async function filterLocations() {
   
     for (const item of markers) {
       item.marker.map = map; 
