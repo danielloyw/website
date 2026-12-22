@@ -256,7 +256,10 @@
     map = new Map(document.getElementById("map"), {
       center: { lat: 38.97, lng: -77.04 },
       zoom: 11,
-      mapId: MAP_ID
+      mapId: MAP_ID,
+      streetViewControl: false,
+      mapTypeControl: false,
+      fullscreenControl: false
     });
 
     try {
