@@ -11,23 +11,25 @@
       height: 100%;
       margin: 0;
       padding: 0;
+      font-family: Arial, sans-serif;
     }
 
     #map {
+      position: absolute;
       width: 100%;
       height: 100%;
+      bottom: 100px;
     }
 
     #status {
       position: absolute;
-      top: 10px;
-      left: 10px;
-      z-index: 1000;
+      bottom: 105px;
+      left: 5px;
+      z-index: 10;
       background: white;
       padding: 8px 12px;
       border-radius: 4px;
       box-shadow: 0 1px 4px rgba(0,0,0,0.3);
-      font-family: Arial, sans-serif;
     }
     
     .current-location-dot {
@@ -39,10 +41,6 @@
       box-sizing: border-box;
       box-shadow: 0 1px 4px rgba(0, 0, 0, 0.4);
     }
-     
-    .infoWindow {
-      font-size: 14px;
-    }
     
     a {
       text-decoration: none;
@@ -53,16 +51,100 @@
       text-decoration: underline;
     }
     
+    label {
+      white-space: nowrap;
+    }
+
+    #filterButton {
+      position: fixed;
+      bottom: 50px;
+      right: 10px;
+    }
+    
+    .price {
+      position: fixed;
+      bottom: 60px;
+      left: 20px;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      width: 400px;
+    }
+
+    .price input[type="range"] {
+        flex: 1;
+    }
+    
+    /* Chrome, Edge, Safari */
+    input[type="number"]::-webkit-inner-spin-button,
+    input[type="number"]::-webkit-outer-spin-button {
+      -webkit-appearance: none;
+      margin: 0;
+    }
+
+    /* Firefox */
+    input[type="number"] {
+      -moz-appearance: textfield;
+    }
+
+    .price input[type="number"] {
+      width: 27px;
+      font-size: 16px;
+    }
+    
+    #maureen {
+      position: fixed;
+      bottom: 21px;
+      left: 25px;
+    }
+    
+    button {
+      font-size: 16px;
+      padding: 5px 20px;
+    }
+    
+    #cuisineButton {
+      position: fixed;
+      bottom: 15px;
+      left: 200px;
+    }
+    
+    #cuisineDialog {
+      width: 90%;
+      padding: 10px 20px;
+      border: 1px solid #888;
+      border-radius: 8px;
+    }
+
+    .cuisineHead {
+      margin-right: 8px;
+      font-weight: bold;
+    }
+    
+    .cuisine {
+      margin-right: 8px;
+    }
+    
+    .cuisineLine {
+      margin: 10px 0px;
+    }
+    
+    #cuisineDialog button {
+      display: block;
+      margin-top: 15px;
+      margin: 15px auto 0;
+    }
+    
   </style>
 </head>
 
 <body>
 
-<div id='status'>Loading locations...</div>
-<div id='map'></div>
+<div id="status">Loading locations...</div>
+<div id="map"></div>
 
 <script
-  async src='https://maps.googleapis.com/maps/api/js?key=AIzaSyB6U802a6wkaoSrspgG629gHflsX-zAjzM&loading=async&callback=initMap'
+  async src="https://maps.googleapis.com/maps/api/js?key=AIzaSyB6U802a6wkaoSrspgG629gHflsX-zAjzM&loading=async&callback=initMap"
  >
 </script>
 
@@ -72,37 +154,34 @@
   // Configuration
   // ===========================================================================
 
-  const API_KEY = "AIzaSyB6U802a6wkaoSrspgG629gHflsX-zAjzM"
-  const MAP_ID = "29b39683cd703836c56d86a9"
-  const SPREADSHEET_ID = "1H6fl8WO55GWvSEJid4r52p3BVyfuAcXvWfUbm3ny6S8"
-  const SHEET_NAME = "DC"
+  const API_KEY = "AIzaSyB6U802a6wkaoSrspgG629gHflsX-zAjzM";
+  const MAP_ID = "29b39683cd703836c56d86a9";
+  const SPREADSHEET_ID = "1H6fl8WO55GWvSEJid4r52p3BVyfuAcXvWfUbm3ny6S8";
+  const SHEET_NAME = "DC";
 
-  // ==========================================================================
+  // ===========================================================================
   // Load data from Google Sheet
-  // ==========================================================================
+  // ===========================================================================
 
   async function loadLocations() {
 
-    const range = `${SHEET_NAME}!A2:L`
+    const range = `${SHEET_NAME}!A2:L`;
 
-    const url =
-      "https://sheets.googleapis.com/v4/spreadsheets/" +
-      encodeURIComponent(SPREADSHEET_ID) +
-      "/values/" +
-      encodeURIComponent(range) +
-      "?key=" +
-      encodeURIComponent(API_KEY)
+    const url = "https://sheets.googleapis.com/v4" +
+      "/spreadsheets/" + encodeURIComponent(SPREADSHEET_ID) +
+      "/values/" + encodeURIComponent(range) +
+      "?key=" + encodeURIComponent(API_KEY);
 
-    const response = await fetch(url)
+    const response = await fetch(url);
 
     if (!response.ok) {
-      const errorText = await response.text()
+      const errorText = await response.text();
       throw new Error(
         `Google Sheets API error (${response.status}): ${errorText}`
       )
     }
 
-    const data = await response.json()
+    const data = await response.json();
 
     if (!data.values) {
       return []
@@ -113,34 +192,32 @@
     for (const row of data.values) {
 
       if (row.length < 8) {
-        continue
+        continue;
       }
-                                                                    
-      const name = String(row[0]).trim()
-      const address = String(row[1]).trim()
-      const latitude = Number(row[2])
-      const longitude = Number(row[3])
-      const gmaps_place_id = String(row[4]).trim()
-      const confirmed = String(row[5]).trim()
-      const cuisine = String(row[6]).trim()
-      const maureen  = String(row[7]).trim()
-      const price = Number(row[8])
-      const website  = String(row[9]).trim()
-      const last_visit = String(row[10]).trim()
-      const comments = String(row[11] ?? "").trim() || ""
+
+      const name = String(row[0]).trim();
+      const address = String(row[1]).trim();
+      const latitude = Number(row[2]);
+      const longitude = Number(row[3]);
+      const gmaps_place_id = String(row[4]).trim();
+      const confirmed = String(row[5]).trim();
+      const cuisine = String(row[6]).trim();
+      const maureen  = String(row[7]).trim();
+      const price = Number(row[8]);
+      const website  = String(row[9]).trim();
+      const last_visit = String(row[10]).trim();
+      const comments = String(row[11] ?? "").trim() || "";
 
       if ( !Number.isFinite(latitude) || !Number.isFinite(longitude) ) {
-        continue
+        continue;
       }
 
-      if ( latitude < -90 || latitude > 90 ||
-        longitude < -180 || longitude > 180
-      ) {
-        continue
+      if ( Math.abs(latitude) > 90 || Math.abs(longitude) > 180 ) {
+        continue;
       }
       
-      if (confirmed === 'No') {
-        continue
+      if (confirmed === "No") {
+        continue;
       }
 
       locations.push({
@@ -148,157 +225,163 @@
         latitude: latitude,
         longitude: longitude,
         gmaps_place_id : gmaps_place_id,
-        cuisine: cuisine,
         confirmed: confirmed,
+        cuisine: cuisine,
+        maureen: maureen,
+        price: price,
         website: website,
         comments: comments
-      })
+      });
     }
 
-    return locations
+    return locations;
   }
   
-  // ==========================================================================
-  // Map
-  // ==========================================================================
+  // ===========================================================================
+  // Load map and locations
+  // ===========================================================================
 
-  let map
-  let locations = []
-  let markers = []
-  let currentLocationDot = null
-  let currentLocationAccuracy = null
-  let locationWatchId = null
+  let map;
+  let locations = [];
+  let markers = [];
 
   async function initMap() {
-
-    const { Map } = await google.maps.importLibrary("maps")
-    const { AdvancedMarkerElement } = await google.maps.importLibrary("marker")
+    const { Map } = await google.maps.importLibrary("maps");
+    const { AdvancedMarkerElement } = await google.maps.importLibrary("marker");
 
     map = new Map(document.getElementById("map"), {
-      center: { lat: 38.955, lng: -77.04 },
-      zoom: 12,
+      center: { lat: 38.97, lng: -77.04 },
+      zoom: 11,
       mapId: MAP_ID
-    })
+    });
 
     try {
-      const locations = await loadLocations()
+      const locations = await loadLocations();
 
       if (locations.length === 0) {
-        throw new Error("No valid locations were found.")
+        throw new Error("No valid locations were found.");
       }
 
-      const bounds = new google.maps.LatLngBounds()
-      const infoWindow = new google.maps.InfoWindow()
+      const bounds = new google.maps.LatLngBounds();
+      const infoWindow = new google.maps.InfoWindow();
 
       for (const location of locations) {
 
-        if (location.confirmed === 'Good') {
-          pin_borderColor = '#005500'
-          pin_background = '#00bb00'
-          pin_glyphColor = '#005500'
-        } else if (location.confirmed === 'To try') {
-          pin_borderColor = '#555500'
-          pin_background = '#eeee00'
-          pin_glyphColor = '#555500'
+        if (location.confirmed === "Good") {
+          pin_borderColor = "#005500";
+          pin_background = "#00bb00";
+          pin_glyphColor = "#005500";
+        } else if (location.confirmed === "To try") {
+          pin_borderColor = "#555500";
+          pin_background = "#eeee00";
+          pin_glyphColor = "#555500";
         } else {
-          pin_borderColor = '#550000'
-          pin_background = '#ee0000'
-          pin_glyphColor = '#550000'
+          pin_borderColor = "#550000";
+          pin_background = "#ee0000";
+          pin_glyphColor = "#550000";
         }
         
-        const position = { lat: location.latitude, lng: location.longitude }
+        const position = { lat: location.latitude, lng: location.longitude };
         
         const pin = new google.maps.marker.PinElement({ 
           borderColor: pin_borderColor,
           background: pin_background,
           glyphColor: pin_glyphColor,
           scale: 0.75
-        })
+        });
 
         const marker = new google.maps.marker.AdvancedMarkerElement({
           map: map,
           position: position,
           title: location.name,
           content: pin.element,
-          gmpClickable: true        
-        })
+          gmpClickable: true
+        });
         
-        const heading = document.createElement('h2')
-        heading.textContent = `${location.name}`
+        const heading = document.createElement("h2");
+        heading.textContent = `${location.name}`;
         
+        name_HTMLSafe = escapeHTML(location.name);
         marker.addEventListener("gmp-click", () => {
-          infoWindow.setHeaderContent(heading)
+          infoWindow.setHeaderContent(heading);
           infoWindow.setContent(`
-            <div class='infoWindow'>
+            <div style="font-size: 14px;">
               <i>${location.cuisine}</i>
-              <p><a href='${location.website}' target=_blank>[ Website ]</a>
+              <p><a href="${location.website}" target=_blank>[ Website ]</a>
                 &nbsp;
               <a href = 
-                'https://www.google.com/maps/dir/?api=1&destination=${location.name}&destination_place_id=${location.gmaps_place_id}'
+                "https://www.google.com/maps/dir/?api=1&destination=${name_HTMLSafe}&destination_place_id=${location.gmaps_place_id}"
                 target=_blank>
               [ Directions ]</a></p></div>
-            <p style='font-size: 12px;'>${location.comments}</p>
-          `)
+            <p style="font-size: 12px;">${location.comments}</p>
+          `);
           
           infoWindow.setOptions({
             maxWidth:400,
             minWidth:200
-          })
+          });
           
           infoWindow.open({
             map: map,
             anchor: marker
-          })
-        })
+          });
+        });
 
-        markers.push(marker)
-        bounds.extend(position)
+        markers.push({
+          marker: marker,
+          location: location
+        });
+        
+        bounds.extend(position);
       }
 
-
       document.getElementById("status").textContent =
-        `${locations.length} locations loaded`
+        `${locations.length} locations loaded`;
         
-      startCurrentLocation()
+      startCurrentLocation();
 
     } catch (error) {
-      console.error(error)
+      console.error(error);
       document.getElementById("status").textContent =
-        "Error loading locations: " + error.message
+        "Error loading locations: " + error.message;
     }
+    
+    filterLocations();
   }
-
-
-  // ==========================================================================
+  
+  // ===========================================================================
   // Display current location
-  // ==========================================================================
+  // ===========================================================================
   
   async function startCurrentLocation() {
-
+    let currentLocationDot = null;
+    let currentLocationAccuracy = null;
+    let locationWatchId = null;
+    
     if (!navigator.geolocation) {
-      console.error("Geolocation is not supported by this browser.")
-      return
+      console.error("Geolocation is not supported by this browser.");
+      return;
     }
 
-    const { AdvancedMarkerElement } = await google.maps.importLibrary("marker")
+    const { AdvancedMarkerElement } = await google.maps.importLibrary("marker");
 
     locationWatchId = navigator.geolocation.watchPosition(
-      (position) => { const pos = {
+      (position) => { 
+        const pos = {
           lat: position.coords.latitude,
           lng: position.coords.longitude
-        }
+        };
 
-        const accuracy = position.coords.accuracy
+        const accuracy = position.coords.accuracy;
 
         console.log(
           "Current location:", pos,
           "Accuracy:", accuracy, "meters"
-        )
+        );
 
         if (currentLocationDot === null) {
-
-          const dot = document.createElement("div")
-          dot.className = "current-location-dot"
+          const dot = document.createElement("div");
+          dot.className = "current-location-dot";
 
           currentLocationDot = new AdvancedMarkerElement({
             map: map,
@@ -306,10 +389,9 @@
             content: dot,
             title: "Current location",
             zIndex: 1000
-          })
-
+          });
         } else {
-          currentLocationDot.position = pos
+          currentLocationDot.position = pos;
         }
 
         if (currentLocationAccuracy === null) {
@@ -324,15 +406,15 @@
             strokeWeight: 1,
             clickable: false,
             zIndex: 999
-          })
+          });
         } else {
-          currentLocationAccuracy.setCenter(pos)
-          currentLocationAccuracy.setRadius(accuracy)
+          currentLocationAccuracy.setCenter(pos);
+          currentLocationAccuracy.setRadius(accuracy);
         }
       },
 
       (error) => {
-        console.error( 'Unable to get current location:', error.message )
+        console.error( "Unable to get current location:", error.message );
       },
       {
         enableHighAccuracy: true,
@@ -342,8 +424,340 @@
     )
   }
 
+  // ===========================================================================
+  // Escape special characters for HTML
+  // ===========================================================================
+  
+  function escapeHTML(str) {
+    return str
+      .replace(/&/g, "&amp;")
+      .replace(/</g, "&lt;")
+      .replace(/>/g, "&gt;")
+      .replace(/"/g, "&quot;")
+      .replace(/'/g, "&#39;");
+  }
+
 </script>
 
+<!-- 
+================================================================================
+Filter locations
+================================================================================
+-->
 
+<label id="maureen">
+  <input type="checkbox" id="maureenOK" onclick="filterLocations()" checked>
+  Maureen OK?
+</label>
+
+<div class="price">
+  <label>Price</label>
+  <input type="range" id="priceSlider" value="25" min="10" max="50" step="5">
+  <input type="number" id="priceBox" value="25">
+</div>
+
+<button type="button" id="cuisineButton" onclick="cuisineDialog.showModal()" >
+  Select cuisines
+</button>
+
+<dialog id="cuisineDialog">
+  
+  <h3>Cuisines</h3>
+  
+  <p class="cuisineLine">
+    <label class="cuisine">
+      <input type="checkbox" id="cuisineAmerican"
+        onclick="filterLocations()" checked>
+      American
+    </label>
+    <label class="cuisine">
+      <input type="checkbox" id="cuisineFrench"
+        onclick="filterLocations()" checked>
+      French
+    </label>
+    <label class="cuisine">
+      <input type="checkbox" id="cuisineItalian"
+        onclick="filterLocations()" checked>
+      Italian
+    </label>
+    <label class="cuisine">
+      <input type="checkbox" id="cuisineGerman"
+        onclick="filterLocations()" checked>
+      German
+    </label>
+    <label class="cuisine">
+      <input type="checkbox" id="cuisineNordic"
+        onclick="filterLocations()" checked>
+      Nordic
+    </label>
+    <label class="cuisine">
+      <input type="checkbox" id="cuisineGeorgian"
+        onclick="filterLocations()" checked>
+      Georgian
+    </label>
+    <label class="cuisine">
+      <input type="checkbox" id="cuisineBalkan"
+        onclick="filterLocations()" checked>
+      Balkan
+    </label>
+    <label class="cuisine">
+      <input type="checkbox" id="cuisineUkrainian"
+        onclick="filterLocations()" checked>
+      Ukrainian
+    </label>
+    <label class="cuisine">
+      <input type="checkbox" id="cuisineSpanish"
+        onclick="filterLocations()" checked>
+      Spanish
+    </label>
+    <label class="cuisine">
+      <input type="checkbox" id="cuisineMoroccan"
+        onclick="filterLocations()" checked>
+      Moroccan
+    </label>
+    <label class="cuisine">
+      <input type="checkbox" id="cuisineLatAm"
+        onclick="filterLocations()" checked>
+      Latin American
+    </label>
+  </p>
+  
+  <p class="cuisineLine">
+    <label class="cuisine">
+      <input type="checkbox" id="cuisineJapanese"
+        onclick="filterLocations()" checked>
+      Japanese
+    </label>
+    <label class="cuisine">
+      <input type="checkbox" id="cuisineKorean"
+        onclick="filterLocations()" checked>
+      Korean
+    </label>
+    <label class="cuisine">
+      <input type="checkbox" id="cuisineChinese"
+        onclick="filterLocations()" checked>
+      Chinese
+    </label>
+    <label class="cuisine">
+      <input type="checkbox" id="cuisineVietnamese"
+        onclick="filterLocations()" checked>
+      Vietnamese
+    </label>
+  </p>
+  
+  <p class="cuisineLine">
+    <label class="cuisine">
+      <input type="checkbox" id="cuisineIndian"
+        onclick="filterLocations()" checked>
+      Indian
+    </label>
+    <label class="cuisine">
+      <input type="checkbox" id="cuisineThai"
+        onclick="filterLocations()" checked>
+      Thai
+    </label>
+    <label class="cuisine">
+      <input type="checkbox" id="cuisineMalaysian"
+        onclick="filterLocations()" checked>
+      Malaysian
+    </label>
+    <label class="cuisine">
+      <input type="checkbox" id="cuisineLao"
+        onclick="filterLocations()" checked>
+      Lao
+    </label>
+    <label class="cuisine">
+      <input type="checkbox" id="cuisineFilipino"
+        onclick="filterLocations()" checked>
+      Filipino
+    </label>
+  </p>
+  
+  <p class="cuisineLine">
+    <label class="cuisine">
+      <input type="checkbox" id="cuisineMiddleEast"
+        onclick="filterLocations()" checked>
+      Middle Eastern
+    </label>
+    <label class="cuisine">
+      <input type="checkbox" id="cuisinePersian"
+        onclick="filterLocations()" checked>
+      Persian
+    </label>
+    <label class="cuisine">
+      <input type="checkbox" id="cuisineAfghan"
+        onclick="filterLocations()" checked>
+      Afghan
+    </label>
+    <label class="cuisine">
+      <input type="checkbox" id="cuisineTurkish"
+        onclick="filterLocations()" checked>
+      Turkish
+    </label>
+    <label class="cuisine">
+      <input type="checkbox" id="cuisineGreek"
+        onclick="filterLocations()" checked>
+      Greek
+    </label>
+    <label class="cuisine">
+      <input type="checkbox" id="cuisineIsraeli"
+        onclick="filterLocations()" checked>
+      Israeli
+    </label>
+  </p>
+  
+  <p class="cuisineLine">
+    <label class="cuisine">
+      <input type="checkbox" id="cuisineEthiopian"
+        onclick="filterLocations()" checked>
+      Ethiopian
+    </label>
+    <label class="cuisine">
+      <input type="checkbox" id="cuisineGhanaian"
+        onclick="filterLocations()" checked>
+      Ghanaian
+    </label>
+  </p>
+  
+  <h3>Food Types</h3>
+  <p>
+    <label class="cuisine">
+      <input type="checkbox" id="cuisineBubbleTea"
+        onclick="filterLocations()" checked>
+      Bubble Tea
+    </label>
+    <label class="cuisine">
+      <input type="checkbox" id="cuisineBakery"
+        onclick="filterLocations()" checked>
+      Bakery
+    </label>
+    <label class="cuisine">
+      <input type="checkbox" id="cuisinePizza"
+        onclick="filterLocations()" checked>
+      Pizza
+    </label>
+    <label class="cuisine">
+      <input type="checkbox" id="cuisinePho"
+        onclick="filterLocations()" checked>
+      Pho
+    </label>
+    <label class="cuisine">
+      <input type="checkbox" id="cuisineRamen"
+        onclick="filterLocations()" checked>
+      Ramen
+    </label>
+    <label class="cuisine">
+      <input type="checkbox" id="cuisineDimSum"
+        onclick="filterLocations()" checked>
+      Dim Sum
+    </label>
+    <label class="cuisine">
+      <input type="checkbox" id="cuisineBBQ"
+        onclick="filterLocations()" checked>
+      BBQ
+    </label>
+    <label class="cuisine">
+      <input type="checkbox" id="cuisineFriedChicken"
+        onclick="filterLocations()" checked>
+      Fried Chicken
+    </label>
+  </p>
+  
+  <button type="button" id="closeDialog" onclick="cuisineDialog.close()">
+    Close
+  </button>
+
+</dialog>
+
+<script>
+  const maureen = document.getElementById("maureenOK");
+
+  const slider = document.getElementById("priceSlider");
+  slider.addEventListener("input", function () {
+      box.value = slider.value;
+      filterLocations();
+  });
+  const box = document.getElementById("priceBox");
+  box.addEventListener("input", function () {
+      slider.value = box.value;
+      filterLocations();
+  });
+  
+  const cuisineCheck = new Map();
+  cuisineCheck.set("American", document.getElementById("cuisineAmerican"));
+  cuisineCheck.set("French", document.getElementById("cuisineFrench"));
+  cuisineCheck.set("Italian", document.getElementById("cuisineItalian"));
+  cuisineCheck.set("German", document.getElementById("cuisineGerman"));
+  cuisineCheck.set("Nordic", document.getElementById("cuisineNordic"));
+  cuisineCheck.set("Georgian", document.getElementById("cuisineGeorgian"));
+  cuisineCheck.set("Balkan", document.getElementById("cuisineBalkan"));
+  cuisineCheck.set("Ukrainian", document.getElementById("cuisineUkrainian"));
+  cuisineCheck.set("Spanish", document.getElementById("cuisineSpanish"));
+  cuisineCheck.set("Moroccan", document.getElementById("cuisineMoroccan"));
+  cuisineCheck.set("Latin American", document.getElementById("cuisineLatAm"));
+  cuisineCheck.set("Japanese", document.getElementById("cuisineJapanese"));
+  cuisineCheck.set("Korean", document.getElementById("cuisineKorean"));
+  cuisineCheck.set("Chinese", document.getElementById("cuisineChinese"));
+  cuisineCheck.set("Vietnamese", document.getElementById("cuisineVietnamese"));
+  cuisineCheck.set("Indian", document.getElementById("cuisineIndian"));
+  cuisineCheck.set("Thai", document.getElementById("cuisineThai"));
+  cuisineCheck.set("Malaysian", document.getElementById("cuisineMalaysian"));
+  cuisineCheck.set("Lao", document.getElementById("cuisineLao"));
+  cuisineCheck.set("Filipino", document.getElementById("cuisineFilipino"));
+  cuisineCheck.set("Middle Eastern", document.getElementById("cuisineMiddleEast"));
+  cuisineCheck.set("Persian", document.getElementById("cuisinePersian"));
+  cuisineCheck.set("Afghan", document.getElementById("cuisineAfghan"));
+  cuisineCheck.set("Turkish", document.getElementById("cuisineTurkish"));
+  cuisineCheck.set("Greek", document.getElementById("cuisineGreek"));
+  cuisineCheck.set("Israeli", document.getElementById("cuisineIsraeli"));
+  cuisineCheck.set("Ethiopian", document.getElementById("cuisineEthiopian"));
+  cuisineCheck.set("Ghanaian", document.getElementById("cuisineGhanaian"));
+  cuisineCheck.set("Bubble Tea", document.getElementById("cuisineBubbleTea"));
+  cuisineCheck.set("Bakery", document.getElementById("cuisineBakery"));
+  cuisineCheck.set("Pizza", document.getElementById("cuisinePizza"));
+  cuisineCheck.set("Pho", document.getElementById("cuisinePho"));
+  cuisineCheck.set("Ramen", document.getElementById("cuisineRamen"));
+  cuisineCheck.set("Dim Sum", document.getElementById("cuisineDimSum"));
+  cuisineCheck.set("BBQ", document.getElementById("cuisineBBQ"));
+  cuisineCheck.set("Fried Chicken", document.getElementById("cuisineFriedChicken"));
+  
+  // ===========================================================================
+  // Filter locations
+  // ===========================================================================
+  
+  async function filterLocations(){
+  
+    for (const item of markers) {
+      item.marker.map = map; 
+      
+      // Filter by price
+      if (item.location.price > box.value) {
+        item.marker.map = null;
+        continue;
+      }
+      
+      // Filter by Maureen OK
+      if (maureen.checked && item.location.maureen === "No") {
+        item.marker.map = null;
+        continue;
+      }
+      
+      // Filter by cuisine
+      let cuisineSelected = false;
+      for (const cuisine of item.location.cuisine.split(", ")) {
+        if (cuisineCheck.get(cuisine).checked) {
+          cuisineSelected = true;
+          continue;
+        }
+      }
+      if (!cuisineSelected) {
+        item.marker.map = null;
+        continue;
+      }
+    }
+
+  }
+</script>
+  
 </body>
 </html>
